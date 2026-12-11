@@ -1,14 +1,24 @@
 from fastapi import FastAPI
-from app.database.conexion import engine, Base
-from app.routes import usuarios, torneos
+from app.database.conexion import Base, engine
+from app.models import orden, usuario  # noqa: F401 - Necesario para registrar modelos en Base.metadata
+from app.routes import ordenes, usuarios
 
 Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
-    title="API Torneos Deportivos y Usuarios",
-    description="FastAPI + PostgreSQL en Neon + Arquitectura por capas",
-    version="1.0.0"
+    title="API de Gestión de Lavandería y Usuarios",
+    description="API REST desarrollada con FastAPI, SQLAlchemy y PostgreSQL en Neon (Ejercicio 23).",
+    version="1.0.0",
 )
 
+
+@app.get("/", tags=["Inicio"])
+def inicio():
+    return {
+        "mensaje": "API de Gestión de Lavandería activa",
+        "documentacion": "/docs",
+    }
+
+
+app.include_router(ordenes.router)
 app.include_router(usuarios.router)
-app.include_router(torneos.router)
